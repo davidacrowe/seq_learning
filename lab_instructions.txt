@@ -1,0 +1,208 @@
+Lab 9 – Implicit Sequence Learning
+
+=============================
+INTRODUCTION
+=============================
+
+The two major categories of learning are explicit (conscious, declarative) and implicit (unconscious, procedural). Today you will study implicit learning using a Serial Reaction Time (SRT) task — one of the most widely used paradigms in cognitive neuroscience for studying implicit sequence learning (Nissen & Bullemer, 1987).
+
+In the SRT task, you respond to a stimulus that appears in one of four screen positions by pressing a spatially corresponding key. Unknown to you, the stimulus positions follow a repeating sequence across most blocks. People typically get faster at responding to the sequence even when they cannot explicitly describe it — a hallmark of implicit learning.
+
+=============================
+HYPOTHESIS
+=============================
+
+If participants implicitly learn the repeating sequence, then:
+
+  1. Reaction times (RT) will gradually decrease across training blocks (learning).
+  2. RT will increase on the transfer block, where stimulus positions are random (transfer cost).
+  3. RT will recover (decrease again) on the return block, when the trained sequence resumes.
+
+The difference in mean RT between the last training block and the transfer block is called the "transfer effect" and is the primary measure of sequence learning.
+
+=============================
+EXPERIMENTAL DESIGN
+=============================
+
+Block structure:
+  Block 0   — Practice:  48 random trials (familiarization)
+  Blocks 1–10 — Training:  96 trials each (repeating sequence)
+  Block 11  — Transfer:  96 random trials (disrupts learned sequence)
+  Block 12  — Return:    96 trials (trained sequence resumes)
+  Total: 1,200 trials (~18–20 minutes with breaks)
+
+Sequence details:
+  - Stimuli appear in 4 horizontal positions mapped to keys D, F, J, K
+  - Training blocks use a 12-item Second-Order Conditional (SOC) sequence
+  - SOC sequences are the gold standard because first-order transition probabilities are balanced; learning can only reflect higher-order statistical structure
+  - Half the class trains on SOC1, half on SOC2 (counterbalanced automatically)
+  - The transfer block uses purely random positions (no consecutive repeats)
+
+After all blocks, a brief awareness questionnaire asks whether you noticed a pattern, your confidence, and an optional description. This lets us examine the relationship between awareness and performance.
+
+=============================
+RUNNING THE TASK
+=============================
+
+1. Open index.html in Chrome or Firefox (no internet required — works from a local file).
+2. Enter the participant ID assigned by your instructor (e.g., S01, S02, ...).
+3. Read the on-screen instructions. Place your fingers on D (left middle), F (left index), J (right index), K (right middle).
+4. Click "Begin" and complete all blocks. Respond as quickly and accurately as you can.
+   - On each trial, one circle lights up gold — press the matching key.
+   - Correct: the circle dims, then the next trial appears after 250 ms.
+   - Incorrect: the key you pressed flashes red briefly, then the next trial appears.
+   - Between blocks a break screen shows your mean RT and accuracy.
+5. After all 13 blocks, answer the awareness questionnaire honestly.
+   - Do not discuss whether you noticed a pattern until everyone is finished.
+6. Click "Download Data (CSV)" to save your data file.
+   - File will be named srt_<ID>_<condition>.csv
+
+=============================
+DATA FILE FORMAT
+=============================
+
+Your CSV file has one row per trial with these columns:
+
+  participant_id       Your ID
+  condition            A or B (which sequence you trained on)
+  block_num            0 = practice, 1–10 = training, 11 = transfer, 12 = return
+  block_type           practice / sequence / transfer / return
+  trial_in_block       Trial number within the current block (1–96)
+  trial_overall        Cumulative trial number (1–1200)
+  stimulus_pos         Which position lit up (1–4, left to right)
+  response_pos         Which key you pressed (1=D, 2=F, 3=J, 4=K)
+  correct              1 = correct, 0 = incorrect
+  rt                   Reaction time in milliseconds
+  awareness_noticed    yes / no (from questionnaire)
+  awareness_confidence 1–7 (from questionnaire)
+  awareness_description Free-text response (if any)
+
+=============================
+INDIVIDUAL DATA ANALYSIS
+=============================
+
+Once you have downloaded your CSV, open it in Excel or Google Sheets.
+
+Step 1 — Filter to correct trials only
+  - Sort or filter on the "correct" column and keep only rows where correct = 1.
+  - Incorrect trials have artificially inflated RTs and should be excluded.
+
+Step 2 — Compute mean RT for each block
+  - For each block_num (0 through 12), calculate the mean of the rt column.
+  - In Excel: use =AVERAGEIFS(rt_range, block_range, block_number, correct_range, 1)
+  - In Sheets: same formula works, or use a pivot table.
+
+Step 3 — Plot your learning curve
+  - Create a line chart with block number on the x-axis and mean RT on the y-axis.
+  - The end screen of the task shows an automatic version of this chart, but you should recreate it yourself for practice.
+  - You should see a gradual decrease in RT across training blocks 1–10, a spike up at block 11 (transfer), and a drop back down at block 12 (return).
+
+Step 4 — Calculate your transfer effect
+  - Transfer effect = mean RT (block 11) − mean RT (block 10)
+  - A positive value indicates that your performance was disrupted when the sequence was removed, suggesting you had implicitly learned it.
+  - Record this number for the group analysis.
+
+Step 5 — Note your accuracy
+  - Calculate overall accuracy: total correct / total trials.
+  - Accuracy should be above 90%. If substantially lower, note it when reporting results.
+
+=============================
+GROUP DATA ANALYSIS
+=============================
+
+After everyone has completed individual analysis, compile class data.
+
+Step 1 — Create a summary spreadsheet with these columns:
+  participant_id, condition, block_0_mean, block_1_mean, ..., block_12_mean,
+  transfer_effect, overall_accuracy, awareness_noticed, awareness_confidence
+
+Step 2 — Calculate group means
+  - For each block, average the mean RTs across all participants.
+  - Calculate the group mean transfer effect and its standard deviation.
+
+Step 3 — Plot the group learning curve
+  - Create a line chart of group mean RT by block (with error bars if possible).
+  - This should show the same pattern as individual data but more clearly.
+
+Step 4 — Statistical test
+  - Run a paired-samples t-test comparing each participant's block 10 mean RT
+    to their block 11 mean RT.
+  - This tests whether the RT increase at transfer is statistically significant.
+  - If using Excel: =T.TEST(block10_values, block11_values, 2, 1)
+    (two-tailed, paired)
+  - A significant result (p < .05) means the class showed reliable implicit learning.
+
+Step 5 — Compare conditions (optional)
+  - Split participants by condition (A vs B) and check whether the transfer effect
+    is similar across the two SOC sequences.
+  - They should be comparable — this confirms the counterbalancing worked.
+
+Step 6 — Awareness analysis (optional)
+  - Compare the transfer effect for participants who reported noticing a pattern
+    (awareness_noticed = yes) vs. those who did not.
+  - Does explicit awareness correlate with larger sequence learning effects?
+
+=============================
+DISCUSSION QUESTIONS
+=============================
+
+Discuss these with your group and be prepared to share your answers:
+
+1. Was there evidence of implicit learning in your data (individual and/or group)?
+   What specific pattern in the RT data supports your conclusion?
+
+2. How large was the transfer effect at the group level? What does this tell you
+   about the strength of the learned sequence representation?
+
+3. Did participants who reported noticing a pattern show larger or smaller
+   transfer effects than those who did not? What does this suggest about the
+   relationship between implicit and explicit knowledge?
+
+4. The sequences used in this task are "Second-Order Conditional" — meaning you
+   need to know the previous TWO positions to predict the next one. Why is this
+   important for studying implicit learning? (Hint: what would happen with a
+   simpler, first-order sequence?)
+
+5. What brain structures are thought to be critical for implicit sequence learning?
+   How does this differ from the neural substrates of explicit learning?
+   (Consider the roles of the basal ganglia, motor cortex, and medial temporal lobe.)
+
+6. Patients with Parkinson's disease (basal ganglia dysfunction) often show impaired
+   SRT learning, while amnesic patients (hippocampal damage) show normal SRT
+   learning. What does this double dissociation tell us about memory systems?
+
+7. Why do we use a random transfer block rather than a different repeating sequence?
+   What are the pros and cons of each approach?
+
+=============================
+WHAT TO TURN IN
+=============================
+
+Each student:
+  - Your individual CSV data file
+  - Your spreadsheet showing your analysis (block means, learning curve plot,
+    transfer effect calculation)
+
+Each group:
+  - A summary spreadsheet combining data from all group members
+  - A group learning curve plot
+  - The result of the paired t-test on block 10 vs. block 11
+  - A brief (1–2 paragraph) conclusion addressing questions 1–3 above
+
+=============================
+REFERENCES
+=============================
+
+Destrebecqz, A., & Cleeremans, A. (2001). Can sequence learning be implicit?
+  New evidence with the Process Dissociation Procedure. Psychonomic Bulletin
+  & Review, 8(2), 343–350.
+
+Nissen, M. J., & Bullemer, P. (1987). Attentional requirements of learning:
+  Evidence from performance measures. Cognitive Psychology, 19(1), 1–32.
+
+Reed, J., & Johnson, P. (1994). Assessing implicit learning with indirect tests:
+  Determining what is learned about sequence structure. Journal of Experimental
+  Psychology: Learning, Memory, and Cognition, 20(3), 585–594.
+
+Robertson, E. M. (2007). The serial reaction time task: Implicit motor skill
+  learning? Journal of Neuroscience, 27(38), 10073–10075.

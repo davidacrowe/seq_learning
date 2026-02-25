@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Serial Reaction Time Task</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #1a1a2e;
+  color: #e0e0e0;
+}
+
+.screen {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 40px 20px;
+  text-align: center;
+}
+.screen.active { display: flex; }
+
+h1 { font-size: 2.2em; margin-bottom: 20px; color: #fff; }
+h2 { font-size: 1.6em; margin-bottom: 20px; color: #fff; }
+p  { margin-bottom: 14px; line-height: 1.6; max-width: 650px; }
+
+input[type="text"] {
+  padding: 10px 20px;
+  font-size: 1.1em;
+  border: 2px solid #4a90d9;
+  border-radius: 5px;
+  background: #16213e;
+  color: #fff;
+  outline: none;
+  text-align: center;
+  margin-bottom: 15px;
+  width: 200px;
+}
+
+button {
+  padding: 12px 32px;
+  font-size: 1.1em;
+  background: #4a90d9;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background 0.2s;
+  margin-top: 10px;
+}
+button:hover { background: #357abd; }
+
+/* ---- Task screen ---- */
+#screen-task { position: relative; }
+
+#trial-info {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.85em;
+  color: #555;
+}
+
+#fixation {
+  font-size: 2em;
+  color: #666;
+  margin-bottom: 40px;
+}
+
+#positions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 70px;
+}
+
+.position {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.circle {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 3px solid #444;
+  background: transparent;
+}
+.circle.active {
+  background: #ffd700;
+  border-color: #ffd700;
+  box-shadow: 0 0 25px rgba(255, 215, 0, 0.4);
+}
+.circle.error {
+  background: #ff4444;
+  border-color: #ff4444;
+  box-shadow: 0 0 25px rgba(255, 68, 68, 0.4);
+}
+
+.key-label {
+  font-size: 1.3em;
+  font-weight: bold;
+  color: #777;
+}
+
+#spacebar-prompt {
+  font-size: 1.2em;
+  color: #888;
+  letter-spacing: 0.05em;
+  margin-bottom: 30px;
+}
+#spacebar-prompt.hidden { display: none; }
+
+/* ---- Instructions ---- */
+.instruction-text {
+  text-align: left;
+  max-width: 600px;
+  margin: 0 auto 10px;
+}
+
+.key-diagram {
+  display: flex;
+  justify-content: center;
+  gap: 50px;
+  margin: 30px 0;
+}
+.key-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.key-circle {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 2px solid #555;
+}
+.key-name {
+  font-size: 1.2em;
+  font-weight: bold;
+  color: #ffd700;
+}
+.finger-name {
+  font-size: 0.8em;
+  color: #888;
+}
+
+/* ---- Break screen ---- */
+.stats {
+  font-size: 1.3em;
+  margin: 20px 0;
+}
+.stats span {
+  color: #ffd700;
+  font-weight: bold;
+}
+#break-message {
+  color: #aaa;
+  font-size: 0.95em;
+  margin-top: 10px;
+}
+
+/* ---- Awareness questionnaire ---- */
+.question-group {
+  margin: 22px 0;
+  text-align: left;
+  max-width: 520px;
+  width: 100%;
+}
+.question-group > label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+.radio-group {
+  display: flex;
+  gap: 25px;
+}
+.radio-group label {
+  font-weight: normal;
+  cursor: pointer;
+}
+.likert {
+  display: flex;
+  justify-content: space-between;
+  max-width: 350px;
+}
+.likert label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  font-weight: normal;
+}
+.likert-anchors {
+  display: flex;
+  justify-content: space-between;
+  max-width: 350px;
+  font-size: 0.8em;
+  color: #888;
+  margin-top: 4px;
+}
+textarea {
+  width: 100%;
+  height: 80px;
+  padding: 10px;
+  background: #16213e;
+  border: 2px solid #4a90d9;
+  border-radius: 5px;
+  color: #fff;
+  font-family: inherit;
+  font-size: 1em;
+  resize: vertical;
+}
+
+/* ---- End screen ---- */
+#chart {
+  background: #fff;
+  border-radius: 8px;
+  margin: 20px auto;
+  display: block;
+  max-width: 100%;
+}
+#end-info {
+  font-size: 0.95em;
+  color: #aaa;
+}
+#transfer-summary {
+  font-size: 1.15em;
+  color: #ffd700;
+  margin: 15px 0;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== WELCOME ==================== -->
+<div id="screen-welcome" class="screen active">
+  <h1>Serial Reaction Time Task</h1>
+  <p>Welcome to the implicit learning experiment.</p>
+  <p>Please enter your participant ID:</p>
+  <input type="text" id="participant-id" placeholder="e.g., S01" autofocus>
+  <button id="btn-start">Start</button>
+</div>
+
+<!-- ==================== INSTRUCTIONS ==================== -->
+<div id="screen-instructions" class="screen">
+  <h2>Instructions</h2>
+  <div class="instruction-text">
+    <p>Four circles will appear on screen. On each trial, one circle will
+    light up <strong style="color:#ffd700;">gold</strong>. Your job is to
+    press the matching key as <strong>quickly</strong> and
+    <strong>accurately</strong> as you can.</p>
+    <p>Place your fingers on the home-row keys shown below:</p>
+  </div>
+  <div class="key-diagram">
+    <div class="key-item">
+      <div class="key-circle"></div>
+      <div class="key-name">D</div>
+      <div class="finger-name">Left middle</div>
+    </div>
+    <div class="key-item">
+      <div class="key-circle"></div>
+      <div class="key-name">F</div>
+      <div class="finger-name">Left index</div>
+    </div>
+    <div class="key-item">
+      <div class="key-circle"></div>
+      <div class="key-name">J</div>
+      <div class="finger-name">Right index</div>
+    </div>
+    <div class="key-item">
+      <div class="key-circle"></div>
+      <div class="key-name">K</div>
+      <div class="finger-name">Right middle</div>
+    </div>
+  </div>
+  <div class="instruction-text">
+    <p>The task consists of several blocks with short breaks in between.
+    You will start with a brief practice block.</p>
+    <p>Position your fingers on <strong>D, F, J, K</strong> now, then
+    click <strong>Begin</strong>.</p>
+  </div>
+  <button id="btn-begin">Begin</button>
+</div>
+
+<!-- ==================== TASK ==================== -->
+<div id="screen-task" class="screen">
+  <div id="trial-info"></div>
+  <p id="spacebar-prompt">Press spacebar to start</p>
+  <div id="positions">
+    <div class="position">
+      <div class="circle" id="circle-1"></div>
+      <div class="key-label">D</div>
+    </div>
+    <div class="position">
+      <div class="circle" id="circle-2"></div>
+      <div class="key-label">F</div>
+    </div>
+    <div class="position">
+      <div class="circle" id="circle-3"></div>
+      <div class="key-label">J</div>
+    </div>
+    <div class="position">
+      <div class="circle" id="circle-4"></div>
+      <div class="key-label">K</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== BREAK ==================== -->
+<div id="screen-break" class="screen">
+  <h2 id="break-title">Block Complete</h2>
+  <div class="stats">
+    <p>Mean RT: <span id="break-rt">---</span> ms</p>
+    <p>Accuracy: <span id="break-acc">---</span>%</p>
+  </div>
+  <p id="break-message"></p>
+  <button id="btn-continue">Continue</button>
+</div>
+
+<!-- ==================== AWARENESS ==================== -->
+<div id="screen-awareness" class="screen">
+  <h2>Post-Task Questionnaire</h2>
+  <div class="question-group">
+    <label>Did you notice any repeating pattern in the stimulus positions?</label>
+    <div class="radio-group">
+      <label><input type="radio" name="noticed" value="yes"> Yes</label>
+      <label><input type="radio" name="noticed" value="no"> No</label>
+    </div>
+  </div>
+  <div class="question-group">
+    <label>How confident are you in your answer? (1 = not at all, 7 = very confident)</label>
+    <div class="likert">
+      <label><input type="radio" name="confidence" value="1"> 1</label>
+      <label><input type="radio" name="confidence" value="2"> 2</label>
+      <label><input type="radio" name="confidence" value="3"> 3</label>
+      <label><input type="radio" name="confidence" value="4"> 4</label>
+      <label><input type="radio" name="confidence" value="5"> 5</label>
+      <label><input type="radio" name="confidence" value="6"> 6</label>
+      <label><input type="radio" name="confidence" value="7"> 7</label>
+    </div>
+    <div class="likert-anchors">
+      <span>Not at all</span><span>Very confident</span>
+    </div>
+  </div>
+  <div class="question-group">
+    <label>If you noticed a pattern, please describe it (optional):</label>
+    <textarea id="awareness-description" placeholder="Describe what you noticed..."></textarea>
+  </div>
+  <button id="btn-submit-awareness">Submit</button>
+</div>
+
+<!-- ==================== END ==================== -->
+<div id="screen-end" class="screen">
+  <h2>Task Complete!</h2>
+  <p>Thank you for participating.</p>
+  <p id="end-info"></p>
+  <canvas id="chart" width="750" height="420"></canvas>
+  <p id="transfer-summary"></p>
+  <button id="btn-download">Download Data (CSV)</button>
+</div>
+
+<script>
+// ===== CONFIGURATION =====
+// Second-Order Conditional sequences (1-indexed positions)
+// Source: Destrebecqz & Cleeremans (2001)
+const SOC1 = [3,4,2,3,1,2,1,4,3,2,4,1];
+const SOC2 = [3,4,1,2,4,3,1,4,2,1,3,2];
+
+const KEY_MAP  = { d: 1, f: 2, j: 3, k: 4 };
+const VALID_KEYS = new Set(['d', 'f', 'j', 'k']);
+const RSI = 250;               // Response-Stimulus Interval (ms)
+const ERROR_FLASH_MS = 200;    // Error highlight duration (ms)
+
+// ===== STATE =====
+let participantId   = '';
+let condition       = '';      // 'A' or 'B'
+let trainSeq        = [];
+let blocks          = [];      // [{blockNum, type, trials:[]}]
+let currentBlockIdx = 0;
+let currentTrialIdx = 0;
+let trialData       = [];
+let overallTrialNum = 0;
+let acceptingInput  = false;
+let waitingForSpace = false;
+let trialStartTime  = 0;
+
+let awarenessNoticed     = '';
+let awarenessConfidence  = '';
+let awarenessDescription = '';
+
+// ===== TRIAL GENERATION =====
+function generateRandomTrials(n) {
+  const trials = [];
+  let last = 0;
+  for (let i = 0; i < n; i++) {
+    let pos;
+    do { pos = Math.floor(Math.random() * 4) + 1; } while (pos === last);
+    trials.push(pos);
+    last = pos;
+  }
+  return trials;
+}
+
+function generateSequenceTrials(seq, reps) {
+  const trials = [];
+  for (let r = 0; r < reps; r++) {
+    for (const pos of seq) trials.push(pos);
+  }
+  return trials;
+}
+
+function generateBlocks() {
+  blocks = [];
+  // Block 0: Practice — 48 random trials
+  blocks.push({ blockNum: 0,  type: 'practice', trials: generateRandomTrials(48) });
+  // Blocks 1–10: Sequence training — 96 trials each (8 × 12-item SOC)
+  for (let b = 1; b <= 10; b++) {
+    blocks.push({ blockNum: b, type: 'sequence', trials: generateSequenceTrials(trainSeq, 8) });
+  }
+  // Block 11: Transfer — 96 random trials
+  blocks.push({ blockNum: 11, type: 'transfer', trials: generateRandomTrials(96) });
+  // Block 12: Return — 96 trials of trained sequence
+  blocks.push({ blockNum: 12, type: 'return', trials: generateSequenceTrials(trainSeq, 8) });
+}
+
+// ===== SCREEN MANAGEMENT =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(function(s) {
+    s.classList.remove('active');
+  });
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+// ===== TASK FLOW =====
+function startTask() {
+  participantId = document.getElementById('participant-id').value.trim();
+  if (!participantId) { alert('Please enter a participant ID.'); return; }
+  condition = Math.random() < 0.5 ? 'A' : 'B';
+  trainSeq  = condition === 'A' ? SOC1 : SOC2;
+  generateBlocks();
+  showScreen('instructions');
+}
+
+function beginTask() {
+  currentBlockIdx = 0;
+  currentTrialIdx = 0;
+  overallTrialNum = 0;
+  trialData = [];
+  startBlock();
+}
+
+function startBlock() {
+  currentTrialIdx = 0;
+  showScreen('task');
+  clearCircles();
+  updateTrialInfo();
+  // Show spacebar prompt and wait for press
+  var prompt = document.getElementById('spacebar-prompt');
+  prompt.textContent = 'Press spacebar to start';
+  prompt.classList.remove('hidden');
+  waitingForSpace = true;
+}
+
+function updateTrialInfo() {
+  var block = blocks[currentBlockIdx];
+  var label = block.blockNum === 0
+    ? 'Practice'
+    : 'Block ' + block.blockNum + ' of 12';
+  var trial = 'Trial ' + (currentTrialIdx + 1) + ' / ' + block.trials.length;
+  document.getElementById('trial-info').textContent = label + '   \u2022   ' + trial;
+}
+
+function clearCircles() {
+  for (var i = 1; i <= 4; i++) {
+    var c = document.getElementById('circle-' + i);
+    c.classList.remove('active', 'error');
+  }
+}
+
+function showStimulus() {
+  var block = blocks[currentBlockIdx];
+  if (currentTrialIdx >= block.trials.length) {
+    endBlock();
+    return;
+  }
+  clearCircles();
+  updateTrialInfo();
+  var pos = block.trials[currentTrialIdx];
+  document.getElementById('circle-' + pos).classList.add('active');
+  trialStartTime = performance.now();
+  acceptingInput = true;
+}
+
+function handleResponse(responsePos) {
+  if (!acceptingInput) return;
+  acceptingInput = false;
+
+  var rt      = performance.now() - trialStartTime;
+  var block   = blocks[currentBlockIdx];
+  var stimPos = block.trials[currentTrialIdx];
+  var correct = responsePos === stimPos;
+
+  overallTrialNum++;
+  trialData.push({
+    participantId : participantId,
+    condition     : condition,
+    blockNum      : block.blockNum,
+    blockType     : block.type,
+    trialInBlock  : currentTrialIdx + 1,
+    trialOverall  : overallTrialNum,
+    stimulusPos   : stimPos,
+    responsePos   : responsePos,
+    correct       : correct ? 1 : 0,
+    rt            : Math.round(rt)
+  });
+
+  if (correct) {
+    clearCircles();
+    currentTrialIdx++;
+    setTimeout(showStimulus, RSI);
+  } else {
+    // Flash error on the key they pressed
+    clearCircles();
+    document.getElementById('circle-' + responsePos).classList.add('error');
+    setTimeout(function() {
+      clearCircles();
+      currentTrialIdx++;
+      setTimeout(showStimulus, RSI);
+    }, ERROR_FLASH_MS);
+  }
+}
+
+function endBlock() {
+  var block = blocks[currentBlockIdx];
+
+  // Compute block stats for break screen
+  var blockTrials   = trialData.filter(function(t) { return t.blockNum === block.blockNum; });
+  var correctTrials = blockTrials.filter(function(t) { return t.correct === 1; });
+  var meanRT = correctTrials.length > 0
+    ? Math.round(correctTrials.reduce(function(s, t) { return s + t.rt; }, 0) / correctTrials.length)
+    : 0;
+  var accuracy = blockTrials.length > 0
+    ? Math.round((correctTrials.length / blockTrials.length) * 100)
+    : 0;
+
+  // Last block → awareness questionnaire
+  if (currentBlockIdx >= blocks.length - 1) {
+    showScreen('awareness');
+    return;
+  }
+
+  // Show break screen
+  var title = block.blockNum === 0
+    ? 'Practice Complete'
+    : 'Block ' + block.blockNum + ' of 12 Complete';
+  document.getElementById('break-title').textContent = title;
+  document.getElementById('break-rt').textContent  = meanRT;
+  document.getElementById('break-acc').textContent = accuracy;
+
+  document.getElementById('break-message').textContent = block.blockNum === 0
+    ? 'Practice is over. The main task will now begin. Press Continue or spacebar when ready.'
+    : 'Take a short break. Press Continue or spacebar when you\u2019re ready.';
+
+  showScreen('break');
+}
+
+function continueTask() {
+  currentBlockIdx++;
+  startBlock();
+}
+
+// ===== AWARENESS =====
+function submitAwareness() {
+  var noticedEl    = document.querySelector('input[name="noticed"]:checked');
+  var confidenceEl = document.querySelector('input[name="confidence"]:checked');
+  if (!noticedEl || !confidenceEl) {
+    alert('Please answer both the pattern and confidence questions.');
+    return;
+  }
+  awarenessNoticed     = noticedEl.value;
+  awarenessConfidence  = confidenceEl.value;
+  awarenessDescription = document.getElementById('awareness-description').value.trim();
+  showEndScreen();
+}
+
+// ===== END SCREEN =====
+function showEndScreen() {
+  showScreen('end');
+  document.getElementById('end-info').textContent =
+    'Participant: ' + participantId + '   |   Condition: ' + condition +
+    ' (SOC' + (condition === 'A' ? '1' : '2') + ')';
+  drawChart();
+  showTransferSummary();
+}
+
+function showTransferSummary() {
+  var last  = trialData.filter(function(t) { return t.blockNum === 10 && t.correct === 1; });
+  var trans = trialData.filter(function(t) { return t.blockNum === 11 && t.correct === 1; });
+  if (last.length === 0 || trans.length === 0) return;
+
+  var lastMean  = last.reduce(function(s,t) { return s+t.rt; }, 0)  / last.length;
+  var transMean = trans.reduce(function(s,t) { return s+t.rt; }, 0) / trans.length;
+  var diff = Math.round(transMean - lastMean);
+
+  var el = document.getElementById('transfer-summary');
+  if (diff > 0) {
+    el.textContent = 'Transfer effect: RT increased by ' + diff +
+      ' ms from last training block to random transfer block.';
+  } else {
+    el.textContent = 'Transfer effect: RT changed by ' + diff +
+      ' ms from last training block to random transfer block.';
+  }
+}
+
+// ===== CHART =====
+function drawChart() {
+  var canvas = document.getElementById('chart');
+  var ctx = canvas.getContext('2d');
+  var W = canvas.width;
+  var H = canvas.height;
+
+  // Mean correct RT per block
+  var blockMeans = [];
+  for (var b = 0; b <= 12; b++) {
+    var correct = trialData.filter(function(t) { return t.blockNum === b && t.correct === 1; });
+    if (correct.length > 0) {
+      var mean = correct.reduce(function(s,t) { return s + t.rt; }, 0) / correct.length;
+      blockMeans.push({ block: b, mean: mean });
+    }
+  }
+  if (blockMeans.length === 0) return;
+
+  var pad = { top: 45, right: 135, bottom: 55, left: 65 };
+  var plotW = W - pad.left - pad.right;
+  var plotH = H - pad.top  - pad.bottom;
+
+  var rts = blockMeans.map(function(b) { return b.mean; });
+  var minRT = Math.min.apply(null, rts);
+  var maxRT = Math.max.apply(null, rts);
+  var rtPad = Math.max((maxRT - minRT) * 0.15, 15);
+  var yMin  = minRT - rtPad;
+  var yMax  = maxRT + rtPad;
+
+  function xPos(block) { return pad.left + (block / 12) * plotW; }
+  function yPos(rt)    { return pad.top + plotH - ((rt - yMin) / (yMax - yMin)) * plotH; }
+
+  // Background
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+
+  // Horizontal grid lines
+  var nTicks = 6;
+  ctx.strokeStyle = '#eee';
+  ctx.lineWidth   = 1;
+  ctx.font        = '11px sans-serif';
+  ctx.textAlign   = 'right';
+  ctx.fillStyle   = '#888';
+  for (var i = 0; i <= nTicks; i++) {
+    var rt = yMin + (i / nTicks) * (yMax - yMin);
+    var y  = yPos(rt);
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + plotW, y); ctx.stroke();
+    ctx.fillText(Math.round(rt), pad.left - 8, y + 4);
+  }
+
+  // Axes
+  ctx.strokeStyle = '#333';
+  ctx.lineWidth   = 2;
+  ctx.beginPath();
+  ctx.moveTo(pad.left, pad.top);
+  ctx.lineTo(pad.left, pad.top + plotH);
+  ctx.lineTo(pad.left + plotW, pad.top + plotH);
+  ctx.stroke();
+
+  // X-axis labels
+  ctx.fillStyle = '#888';
+  ctx.font      = '11px sans-serif';
+  ctx.textAlign = 'center';
+  for (var b = 0; b <= 12; b++) {
+    ctx.fillText(b === 0 ? 'P' : String(b), xPos(b), pad.top + plotH + 20);
+  }
+
+  // Axis titles
+  ctx.fillStyle = '#444';
+  ctx.font      = '13px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Block', pad.left + plotW / 2, H - 8);
+  ctx.save();
+  ctx.translate(16, pad.top + plotH / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText('Mean Correct RT (ms)', 0, 0);
+  ctx.restore();
+
+  // Title
+  ctx.fillStyle = '#333';
+  ctx.font = 'bold 14px sans-serif';
+  ctx.fillText('Reaction Time by Block', pad.left + plotW / 2, 22);
+
+  function getColor(block) {
+    if (block === 0)              return '#999';    // practice
+    if (block >= 1 && block <= 10) return '#4a90d9'; // sequence
+    if (block === 11)             return '#e74c3c';  // transfer
+    return '#2ecc71';                                // return
+  }
+
+  // Connecting lines (light gray)
+  ctx.strokeStyle = '#ccc';
+  ctx.lineWidth   = 2;
+  ctx.beginPath();
+  for (var i = 0; i < blockMeans.length; i++) {
+    var bx = xPos(blockMeans[i].block);
+    var by = yPos(blockMeans[i].mean);
+    if (i === 0) ctx.moveTo(bx, by);
+    else         ctx.lineTo(bx, by);
+  }
+  ctx.stroke();
+
+  // Data points (colored by block type)
+  for (var i = 0; i < blockMeans.length; i++) {
+    var bm = blockMeans[i];
+    ctx.fillStyle   = getColor(bm.block);
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth   = 2;
+    ctx.beginPath();
+    ctx.arc(xPos(bm.block), yPos(bm.mean), 6, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Legend
+  var legend = [
+    { color: '#999',    label: 'Practice' },
+    { color: '#4a90d9', label: 'Sequence' },
+    { color: '#e74c3c', label: 'Transfer (random)' },
+    { color: '#2ecc71', label: 'Return' }
+  ];
+  var lx = W - pad.right + 18;
+  var ly = pad.top + 12;
+  ctx.font      = '11px sans-serif';
+  ctx.textAlign = 'left';
+  for (var j = 0; j < legend.length; j++) {
+    ctx.fillStyle = legend[j].color;
+    ctx.beginPath();
+    ctx.arc(lx, ly, 5, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.fillStyle = '#444';
+    ctx.fillText(legend[j].label, lx + 12, ly + 4);
+    ly += 24;
+  }
+}
+
+// ===== CSV =====
+function escapeCSV(val) {
+  var s = String(val);
+  if (s.indexOf(',') !== -1 || s.indexOf('"') !== -1 || s.indexOf('\n') !== -1) {
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  return s;
+}
+
+function generateCSV() {
+  var headers = [
+    'participant_id','condition','block_num','block_type',
+    'trial_in_block','trial_overall','stimulus_pos','response_pos',
+    'correct','rt',
+    'awareness_noticed','awareness_confidence','awareness_description'
+  ];
+  var lines = [headers.join(',')];
+  for (var i = 0; i < trialData.length; i++) {
+    var t = trialData[i];
+    lines.push([
+      escapeCSV(t.participantId),
+      escapeCSV(t.condition),
+      t.blockNum,
+      escapeCSV(t.blockType),
+      t.trialInBlock,
+      t.trialOverall,
+      t.stimulusPos,
+      t.responsePos,
+      t.correct,
+      t.rt,
+      escapeCSV(awarenessNoticed),
+      escapeCSV(awarenessConfidence),
+      escapeCSV(awarenessDescription)
+    ].join(','));
+  }
+  return lines.join('\n') + '\n';
+}
+
+function downloadCSV() {
+  var csv  = generateCSV();
+  var blob = new Blob([csv], { type: 'text/csv' });
+  var url  = URL.createObjectURL(blob);
+  var a    = document.createElement('a');
+  a.href     = url;
+  a.download = 'srt_' + participantId + '_' + condition + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ===== EVENT LISTENERS =====
+document.addEventListener('keydown', function(e) {
+  // Spacebar: start block or continue from break
+  if (e.key === ' ' || e.code === 'Space') {
+    e.preventDefault();
+    if (waitingForSpace) {
+      waitingForSpace = false;
+      document.getElementById('spacebar-prompt').classList.add('hidden');
+      setTimeout(showStimulus, 500);
+    } else if (document.getElementById('screen-break').classList.contains('active')) {
+      continueTask();
+    }
+    return;
+  }
+  var key = e.key.toLowerCase();
+  if (VALID_KEYS.has(key) && acceptingInput) {
+    e.preventDefault();
+    handleResponse(KEY_MAP[key]);
+  }
+});
+
+document.getElementById('btn-start').addEventListener('click', startTask);
+document.getElementById('btn-begin').addEventListener('click', beginTask);
+document.getElementById('btn-continue').addEventListener('click', continueTask);
+document.getElementById('btn-submit-awareness').addEventListener('click', submitAwareness);
+document.getElementById('btn-download').addEventListener('click', downloadCSV);
+
+document.getElementById('participant-id').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') startTask();
+});
+</script>
+</body>
+</html>
